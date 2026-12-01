@@ -2,6 +2,8 @@
 
 **Crypto market data systems — from raw exchange and on-chain data to executable signals.**
 
+**中文** · **[English](#english)**
+
 我在做加密市场的自动化数据管道和预警系统。不追求大而全，偏好小而完整、每天真在运行、结果可验证的东西。
 
 ## 精选项目
@@ -79,6 +81,96 @@
 **Analysis** matplotlib · 滚动窗口统计 · 事件研究
 
 ## 联系
+
+Open to conversations on crypto market structure, on-chain data, and AI × crypto.
+
+Email: chenrun437@gmail.com
+
+---
+
+<a id="english"></a>
+
+## English
+
+**中文** · **[English](#english)**
+
+I build automated data pipelines and alerting systems for crypto markets. I don't aim for breadth — I prefer small, complete systems that genuinely run every day and produce verifiable results.
+
+## Featured Projects
+
+### 01 · Funding Rate Extreme Events Research
+
+**772 symbols · 11 extreme events · 3 driving mechanisms**
+
+Scanned the full funding-rate history of every Binance USDT-M perpetual to find extreme events where the "settlement interval was shortened to 1h + negative funding", then tracked how prices moved after each event ended.
+
+Conclusion: **deeply negative funding is usually a trap, not a long opportunity.** After A-type (short-squeeze spike) and B-type (crash) events exit, prices kept falling another 21–34% over the next 14 days — the funding you collect can't cover the drawdown on principal. Only C-type (equity perpetuals during market closure) structural discounts are repeatable opportunities.
+
+`Python` `binance.vision` `matplotlib` · [Repository](https://github.com/yu-cc-patrick/binance_funding_research)
+
+### 02 · Market-wide Funding Rate Alerts · Live
+
+**All USDT-M perpetuals · every 5 minutes · 241 commits**
+
+Polls every Binance perpetual contract every 5 minutes, detecting two kinds of events — "settlement interval dropped to 1h" and "|funding| > 1%" — and pushes to Telegram whenever state changes.
+
+The key engineering detail: Binance blocks US IPs (HTTP 451), while GitHub Actions runners are in the US. The system uses a relay deployed in Singapore on Render as a transparent hop, letting free CI run reliably.
+
+`Python` `GitHub Actions` `Binance fAPI` `Render` · [Repository](https://github.com/yu-cc-patrick/funding-rate-alert)
+
+### 03 · Tokenized Equity Perpetual Alerts · Live
+
+**~87 symbols · auto-discovery · 77 commits**
+
+The same architecture, narrowed to tokenized equity perpetuals with `underlyingType == EQUITY` (AAPLUSDT, MSFTUSDT, etc.). Symbols are discovered automatically from the exchange's `exchangeInfo`, so new listings are picked up with no maintained list.
+
+Why a separate project: equity perpetuals lack a pricing anchor while traditional markets are closed, so their funding behavior is completely different from native crypto.
+
+`Python` `GitHub Actions` `Binance fAPI` · [Repository](https://github.com/yu-cc-patrick/binance-equity-funding-alert)
+
+### 04 · Solana Whale Wallet Tracker · Live
+
+**Alive ≥6h · market cap ≥$300K · top-20 holders · 58 commits**
+
+Every 15 minutes it discovers new Solana tokens from DexScreener, filters for those alive ≥6 hours with market cap ≥$300K, pulls the top-20 holder addresses via Solana RPC, and pushes new addresses to Telegram in real time.
+
+Core idea: use "the same address repeatedly appearing among the top-20 holders of multiple tokens" as a behavioral fingerprint to surface hidden linked wallets.
+
+`Python` `Solana RPC / Helius` `DexScreener` · [Repository](https://github.com/yu-cc-patrick/solana-whale-tracker)
+
+### 05 · Cross-chain Golden Dog Dashboard · Online
+
+**7 chains · daily updates**
+
+Every day it automatically scans early meme coins on GMGN across 7 chains — SOL, BSC, Base, ETH and others — filtering by "at least 3 KOLs involved + all-time-high market cap ≥$5M + token age ≤60 days", and generates a dashboard you can browse directly.
+
+→ **[Open the live dashboard](https://yu-cc-patrick.github.io/golden-dog-dashboard/)**
+
+> The public repo contains only the rendered pages; scraping scripts and wallet data stay local.
+
+### 06 · Volume Spike Signal Backtest
+
+**2,012 events · 168 quality samples**
+
+Turns "5-minute volume up 10x" into a computable event: with 30-day rolling average volume as the baseline, consecutive trigger bars are aggregated, the market-wide distribution is profiled, and results are segmented by liquidity.
+
+This is event-detection research, not a full strategy backtest — it answers "what does a volume spike look like, and where does it happen", with forward-return statistics as the next step.
+
+`Python` `binance.vision` · [Repository](https://github.com/yu-cc-patrick/volume-spike-research)
+
+## Also
+
+A separate **meta-monitoring** system runs in a private repo: every day it checks the GitHub Actions status of all the projects above (failed jobs, run timeouts, workflows approaching the platform's 60-day auto-disable), pushing to Telegram on anomalies and sending a heartbeat when everything is healthy.
+
+Alerting systems need to be monitored too — that's why the systems above keep running over the long term.
+
+## Stack
+
+**Data** Python · Binance fAPI · Solana RPC (Helius) · DexScreener · binance.vision
+**Infrastructure** GitHub Actions · Render · macOS launchd · Telegram Bot API
+**Analysis** matplotlib · rolling-window statistics · event study
+
+## Contact
 
 Open to conversations on crypto market structure, on-chain data, and AI × crypto.
 
